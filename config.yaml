@@ -1,0 +1,93 @@
+# Code Reels Studio Kit — Master Configuration
+# Zero metered video API spend: free-tier Gemini TTS + local Playwright 30fps renderer + FFmpeg -14 LUFS mastering.
+
+render:
+  width: 1080
+  height: 1920
+  fps: 30
+  workers: 2
+  bgm_volume: 0.06
+  sfx_volume: 0.24
+  target_lufs: -14.0
+  target_tp: -1.5
+
+tts:
+  gemini_models:
+    - gemini-2.5-flash-preview-tts
+    - gemini-3.1-flash-tts-preview
+  silence_max_sec: 0.24
+  recorded_fit_sec: 44.5   # your own recording is tightened / sped up (max 8%) to stay under taste_gate max_sec
+  silence_keep_sec: 0.14
+  whisper_model: small
+
+qa:
+  min_voice_snr_db: 12.0
+  max_masked_share: 0.12
+
+# Customize your brand(s) here. Add as many brand keys as you run.
+brands:
+  my_brand:
+    handle: "@aigrowthpilot"
+    accent: "#0099FF"
+    theme:                       # recolours every template scene (engine/theme.py); remove for the warm paper look
+      background: "#F5F8FA"      # Ice White
+      surface: "#DCE4EC"         # Ice Grey
+      primary: "#0099FF"         # Electric Blue
+      highlight: "#00FFFF"       # Electric Cyan
+      muted: "#62758A"           # Slate Blue
+      headline: "#061423"        # Midnight Navy
+      text: "#0A1A2C"            # Deep Navy
+      on_dark: "#F5F8FA"         # Ice White on navy
+    swatches:                    # default palette shown in the brand_guidelines scene
+      - {name: Ice White, hex: "#F5F8FA", bg: "#F5F8FA", fg: "#0A1A2C"}
+      - {name: Electric Blue, hex: "#0099FF", bg: "#0099FF", fg: "#061423"}
+      - {name: Electric Cyan, hex: "#00FFFF", bg: "#00FFFF", fg: "#061423"}
+      - {name: Midnight Navy, hex: "#061423", bg: "#061423", fg: "#F5F8FA"}
+    cta_keyword: LEARN
+    cta_sub: "Drop it in the comments"
+    follow_line: "for more such updates"   # end of every reel: [Follow] + this line; also added to the post caption. Blank = off
+    language: english            # "hinglish" or "english"
+    whisper_lang: en             # "hi" for Hinglish/Hindi, "en" for English
+    tts_script: latin            # "devanagari" (native Hindi pronunciation for Hinglish) or "latin"
+    bgm: assets/bgm/warm_editorial_loop.wav
+    voice:
+      mode: gemini               # gemini = AI voice (default); recorded = your own voice. A job.yaml can override with `voice: recorded` or `voice: ai`
+      gemini_voice: Puck         # Options: Puck, Aoede, Orus, Kore, Fenrir, Zephyr
+      edge_voice: ""             # Optional fallback e.g. "en-IN-NeerjaExpressiveNeural" (leave blank to require Gemini)
+      style_prompt: >-
+        # AUDIO PROFILE: A 25-year-old sharp creator explaining a practical concept to a friend.
+        Warm, confident, snappy short-form video pace (~165 words/min). Zero TV-anchor shouting.
+        ### DIRECTOR'S NOTES
+        Read ONLY the transcript below verbatim. Do not improvise, add greetings, or read instructions.
+        Keep crisp, tight breaths between lines.
+
+history:
+  repeat_window_days: 180
+  broad_subjects:
+    - ai
+    - marketing
+    - design
+    - branding
+    - coding
+    - finance
+    - business
+    - instagram
+    - youtube
+
+# Deterministic Taste Gate (runs after render; no LLM scoring — pure measured pass/fail)
+year:              # what a reel may show or say (engine/year_rule.py)
+  use: 2027
+  never: [2026]
+  from_day: 20     # every reel from DAY20 was brought in line with this rule
+
+taste_gate:
+  max_sec: 45
+  min_distinct_layouts: 3
+  layout_same_share: 0.45
+  min_cuts_per_10s: 1.0
+  cut_content_change: 0.55
+  cut_roi: [0.10, 0.80]
+  voice_engine_prefix: [gemini, recorded]   # recorded = your own voiceover
+  require_real_element: true
+  numbers_need_source: true
+  plain_number_max: 10
